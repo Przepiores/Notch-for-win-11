@@ -1,12 +1,31 @@
 <Window x:Class="Notch.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Notch – test Smart App Control"
-        Width="420" Height="160"
-        WindowStartupLocation="CenterScreen">
-    <Grid>
-        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
-                   FontSize="16" TextAlignment="Center"
-                   Text="Notch działa.&#x0a;Smart App Control nie zablokował aplikacji." />
-    </Grid>
+        Title="Notch"
+        Width="440" Height="200"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Focusable="False"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType">
+    <!-- Okno ma stały rozmiar, a widoczna jest tylko "wysepka".
+         Całkowicie przezroczyste piksele są przepuszczane do okien pod spodem. -->
+    <Border x:Name="Island"
+            HorizontalAlignment="Center" VerticalAlignment="Top"
+            Width="150" Height="34"
+            Background="#FF0B0B0B"
+            BorderBrush="#FF2A2A2A" BorderThickness="1,0,1,1"
+            CornerRadius="0,0,16,16"
+            SnapsToDevicePixels="True">
+        <TextBlock x:Name="CollapsedText"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Foreground="White" FontSize="15" FontWeight="SemiBold"
+                   Text="Notch" />
+    </Border>
 </Window>
