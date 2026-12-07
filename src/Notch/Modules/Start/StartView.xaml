@@ -1,0 +1,15 @@
+<UserControl x:Class="Notch.Modules.Start.StartView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="ReminderText" Grid.Row="0"
+                   Foreground="{StaticResource TextBrush}" FontSize="13"
+                   TextTrimming="CharacterEllipsis" Text="Brak nadchodzących przypomnień" />
+        <UniformGrid x:Name="ButtonsHost" Grid.Row="1" Rows="1" Margin="-4,0,-4,0" VerticalAlignment="Bottom" />
+    </Grid>
+</UserControl>
