@@ -84,6 +84,8 @@ public sealed class ConfigService : IDisposable
 
         config.Reminders ??= new();
         config.Buttons ??= new();
+        config.ModuleSettings = new Dictionary<string, JsonElement>(config.ModuleSettings ?? new(), StringComparer.OrdinalIgnoreCase);
+        config.Modules = NormalizeModules(config.Modules, errors);
         config.Reminders.RemoveAll(r => r is null);
         config.Buttons.RemoveAll(b => b is null);
 
@@ -110,6 +112,31 @@ public sealed class ConfigService : IDisposable
         Current = config;
         Errors = errors;
         Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static List<string> NormalizeModules(List<string>? requested, List<string> errors)
+    {
+        if (requested is null) return new List<string>(Modules.ModuleRegistry.DefaultEnabled);
+
+        var result = new List<string>();
+        foreach (string? raw in requested)
+        {
+            string id = (raw ?? "").Trim().ToLowerInvariant();
+            if (id.Length == 0 || result.Contains(id)) continue;
+            if (!Modules.ModuleRegistry.IsKnown(id))
+            {
+                errors.Add($"Nieznany moduł \"{raw}\". Dostępne: {string.Join(", ", Modules.ModuleRegistry.KnownIds)}.");
+                continue;
+            }
+            result.Add(id);
+        }
+
+        if (result.Count == 0)
+        {
+            errors.Add("Lista \"moduly\" nie zawiera żadnego znanego modułu, pokazuję \"start\".");
+            result.AddRange(Modules.ModuleRegistry.DefaultEnabled);
+        }
+        return result;
     }
 
     public void StartWatching()
@@ -151,6 +178,11 @@ public sealed class ConfigService : IDisposable
 
     private static AppConfig CreateExample() => new()
     {
+        Modules = new List<string> { "start" },
+        ModuleSettings = new Dictionary<string, JsonElement>
+        {
+            ["dysk"] = JsonDocument.Parse("{\"litera\":\"C\",\"progGB\":30}").RootElement.Clone(),
+        },
         Reminders =
         {
             new ReminderEntry { Time = "08:00", Text = "Przykład: codzienne przypomnienie" },

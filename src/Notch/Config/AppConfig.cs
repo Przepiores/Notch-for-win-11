@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Notch.Config;
@@ -6,6 +7,14 @@ namespace Notch.Config;
 /// <summary>Zawartość pliku %APPDATA%\Notch\config.json.</summary>
 public sealed class AppConfig
 {
+    /// <summary>Włączone moduły (zakładki) w kolejności wyświetlania. null = domyślne.</summary>
+    [JsonPropertyName("moduly")]
+    public List<string>? Modules { get; set; }
+
+    /// <summary>Ustawienia poszczególnych modułów: id modułu → dowolny obiekt JSON.</summary>
+    [JsonPropertyName("ustawieniaModulow")]
+    public Dictionary<string, JsonElement> ModuleSettings { get; set; } = new();
+
     [JsonPropertyName("przypomnienia")]
     public List<ReminderEntry> Reminders { get; set; } = new();
 
