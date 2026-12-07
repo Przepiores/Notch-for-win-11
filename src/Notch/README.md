@@ -40,8 +40,42 @@ Dozwolone są komentarze `//` i przecinki na końcu list.
   `.bat` / `.cmd` albo dowolny inny plik (otwierany domyślnym programem). Zmienne typu `%USERPROFILE%` działają.
 - Pokazywane są maksymalnie 3 przyciski.
 
+### Moduły (zakładki)
+
+Rozwinięta wysepka składa się z nagłówka (godzina, data) i zakładek z modułami.
+Pasek zakładek pojawia się, gdy włączony jest więcej niż jeden moduł.
+
+```jsonc
+{
+  "moduly": ["start", "dysk"],            // kolejność = kolejność zakładek
+  "ustawieniaModulow": {
+    "dysk": { "litera": "C", "progGB": 30 }
+  }
+}
+```
+
+| id      | Zakładka | Co pokazuje                                               |
+|---------|----------|-----------------------------------------------------------|
+| `start` | Start    | najbliższe przypomnienie i trzy przyciski                 |
+| `dysk`  | Dysk     | wolne miejsce, pasek zajętości, ostrzeżenie poniżej progu |
+
+Gdy na dysku jest mniej miejsca niż `progGB`, informacja pojawia się obok godziny także w stanie zwiniętym.
+
 Błędy w pliku (zła składnia, zły czas, brak celu) widać jako ⚠ na wysepce, w dymku z zasobnika
 i po rozwinięciu wysepki. Nieoczekiwane błędy programu trafiają do `%APPDATA%\Notch\notch.log`.
+
+## Dodawanie modułu (dla programisty)
+
+1. Nowy folder `Modules/<Nazwa>/` z klasą dziedziczącą po `NotchModuleBase`
+   (`Id`, `Title`, `ContentHeight`, `CreateView()`; reszta metod jest opcjonalna).
+2. Jedna linijka w `Modules/ModuleRegistry.cs`.
+3. Własne ustawienia: klasa z polami JSON i `Context.GetSettings<T>(Id, out var error)`.
+
+Cykl życia: `Initialize` → `OnConfigChanged` (po każdej zmianie config.json) →
+`OnMinuteTick` (co minutę, zawsze) → `OnShown` / `OnHidden` (zakładka widoczna lub nie;
+tu włącza się i wyłącza szybkie timery, żeby w spoczynku nie obciążać procesora).
+Wyjątek w module nie zamyka aplikacji: host pokazuje go jako ⚠ na wysepce.
+Właściwość `Badge` pozwala pokazać krótki tekst obok godziny w stanie zwiniętym.
 
 ## Budowanie
 
